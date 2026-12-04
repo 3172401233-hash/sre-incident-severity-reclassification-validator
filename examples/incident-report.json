@@ -1,0 +1,2163 @@
+{
+  "ok": true,
+  "toolVersion": "1.0.0",
+  "incident": {
+    "id": "INC-20261205-001",
+    "title": "结账链路错误率飙升，共享支付依赖扩散导致 SEV-1",
+    "owner": "sre-oncall-zhang"
+  },
+  "window": {
+    "startAt": "2026-12-05T01:00:00+08:00",
+    "endAt": "2026-12-05T03:20:00+08:00"
+  },
+  "summary": {
+    "stageCount": 6,
+    "severityPath": [
+      "SEV-3",
+      "SEV-3",
+      "SEV-1",
+      "SEV-2",
+      "SEV-3",
+      "SEV-4"
+    ],
+    "highestSeverity": "SEV-1",
+    "transitionCount": 5,
+    "requiredNotificationCount": 14,
+    "dryRunDeliveryCount": 14,
+    "suppressedDuplicateAttemptCount": 6,
+    "duplicateUpgradeGroupCount": 1,
+    "duplicateUpgradeEventCount": 1,
+    "missedNotificationCount": 8,
+    "missedEscalationNotificationCount": 5,
+    "staleLegacySendCount": 2,
+    "wrongLevelCount": 4,
+    "lateWritebackCount": 1,
+    "recoveryMilestoneCount": 4,
+    "recoveryPhaseCount": 3,
+    "correctBudgetErrorSeconds": 4669.2,
+    "legacyBudgetErrorSeconds": 3032.4,
+    "budgetUnderreportedSeconds": 1636.8,
+    "notificationMode": "dry-run"
+  },
+  "stages": [
+    {
+      "id": "stage-1",
+      "index": 0,
+      "startAt": "2026-12-05T01:00:00+08:00",
+      "endAt": "2026-12-05T01:14:00+08:00",
+      "durationSeconds": 840,
+      "severity": "SEV-3",
+      "policyRuleId": "sev3-significant-local-impact",
+      "policyDescription": "5 千以上用户、tier1 服务错误率 ≥20%，或两个以上服务受损",
+      "metrics": {
+        "affectedUsers": 1200,
+        "regionCount": 1,
+        "affectedServiceCount": 1,
+        "maxErrorRate": 0.22,
+        "topTierRank": 1
+      },
+      "scopeId": "scope-1",
+      "scopeSourceEventId": "evt-open",
+      "scope": {
+        "id": "scope-1",
+        "at": "2026-12-05T01:00:00+08:00",
+        "affectedUsers": 1200,
+        "regions": [
+          "cn-east-1"
+        ],
+        "services": [
+          {
+            "id": "checkout-web",
+            "criticality": "tier1",
+            "errorRate": 0.22
+          }
+        ]
+      },
+      "entryReason": "incident_opened",
+      "severityChangeEvents": [],
+      "statusWritebacks": [],
+      "lifecycleEvents": [
+        {
+          "eventId": "evt-open",
+          "at": "2026-12-05T01:00:00+08:00",
+          "receivedAt": "2026-12-05T01:00:01+08:00",
+          "type": "incident_opened",
+          "changeId": null,
+          "actor": "sre-oncall-zhang"
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "index": 1,
+      "startAt": "2026-12-05T01:14:00+08:00",
+      "endAt": "2026-12-05T01:26:00+08:00",
+      "durationSeconds": 720,
+      "severity": "SEV-3",
+      "policyRuleId": "sev3-significant-local-impact",
+      "policyDescription": "5 千以上用户、tier1 服务错误率 ≥20%，或两个以上服务受损",
+      "metrics": {
+        "affectedUsers": 9800,
+        "regionCount": 1,
+        "affectedServiceCount": 1,
+        "maxErrorRate": 0.41,
+        "topTierRank": 1
+      },
+      "scopeId": "scope-2",
+      "scopeSourceEventId": "evt-scope-2",
+      "scope": {
+        "id": "scope-2",
+        "at": "2026-12-05T01:14:00+08:00",
+        "affectedUsers": 9800,
+        "regions": [
+          "cn-east-1"
+        ],
+        "services": [
+          {
+            "id": "checkout-web",
+            "criticality": "tier1",
+            "errorRate": 0.41
+          }
+        ]
+      },
+      "entryReason": "scope_refinement_same_severity",
+      "severityChangeEvents": [],
+      "statusWritebacks": [],
+      "lifecycleEvents": [
+        {
+          "eventId": "evt-scope-2",
+          "at": "2026-12-05T01:14:00+08:00",
+          "receivedAt": "2026-12-05T01:14:02+08:00",
+          "type": "scope_update",
+          "changeId": null,
+          "actor": "sre-oncall-zhang"
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "index": 2,
+      "startAt": "2026-12-05T01:26:00+08:00",
+      "endAt": "2026-12-05T02:10:00+08:00",
+      "durationSeconds": 2640,
+      "severity": "SEV-1",
+      "policyRuleId": "sev1-massive-or-critical-cross-region",
+      "policyDescription": "50 万以上用户受影响，或 tier0 服务跨两区域/错误率 ≥50%",
+      "metrics": {
+        "affectedUsers": 820000,
+        "regionCount": 2,
+        "affectedServiceCount": 2,
+        "maxErrorRate": 0.62,
+        "topTierRank": 0
+      },
+      "scopeId": "scope-3",
+      "scopeSourceEventId": "evt-scope-3",
+      "scope": {
+        "id": "scope-3",
+        "at": "2026-12-05T01:26:00+08:00",
+        "affectedUsers": 820000,
+        "regions": [
+          "cn-east-1",
+          "cn-north-1"
+        ],
+        "services": [
+          {
+            "id": "payment-core",
+            "criticality": "tier0",
+            "errorRate": 0.62
+          },
+          {
+            "id": "checkout-web",
+            "criticality": "tier1",
+            "errorRate": 0.55
+          }
+        ]
+      },
+      "entryReason": "escalated_by_scope",
+      "severityChangeEvents": [
+        {
+          "eventId": "evt-up-1",
+          "at": "2026-12-05T01:26:05+08:00",
+          "receivedAt": "2026-12-05T01:26:06+08:00",
+          "type": "severity_change",
+          "changeId": "chg-sev1-0126",
+          "actor": "incident-commander-li",
+          "fromSeverity": "SEV-3",
+          "assertedSeverity": "SEV-1",
+          "matchesPolicy": true,
+          "detail": "范围扩大到 tier0 支付核心且跨两区域，升级 SEV-1，启动战时指挥"
+        },
+        {
+          "eventId": "evt-up-1-dup",
+          "at": "2026-12-05T01:26:09+08:00",
+          "receivedAt": "2026-12-05T01:26:10+08:00",
+          "type": "severity_change",
+          "changeId": "chg-sev1-0126",
+          "actor": "incident-commander-li",
+          "fromSeverity": "SEV-3",
+          "assertedSeverity": "SEV-1",
+          "matchesPolicy": true,
+          "detail": "升级 Webhook 重复投递（两个集成通道各推一次），changeId 相同"
+        }
+      ],
+      "statusWritebacks": [],
+      "lifecycleEvents": [
+        {
+          "eventId": "evt-scope-3",
+          "at": "2026-12-05T01:26:00+08:00",
+          "receivedAt": "2026-12-05T01:26:02+08:00",
+          "type": "scope_update",
+          "changeId": null,
+          "actor": "sre-oncall-zhang"
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "index": 3,
+      "startAt": "2026-12-05T02:10:00+08:00",
+      "endAt": "2026-12-05T02:45:00+08:00",
+      "durationSeconds": 2100,
+      "severity": "SEV-2",
+      "policyRuleId": "sev2-major-impact",
+      "policyDescription": "5 万以上用户、tier0 受损、跨区域或最大错误率 ≥45%",
+      "metrics": {
+        "affectedUsers": 38000,
+        "regionCount": 1,
+        "affectedServiceCount": 1,
+        "maxErrorRate": 0.47,
+        "topTierRank": 1
+      },
+      "scopeId": "scope-4",
+      "scopeSourceEventId": "evt-down-1",
+      "scope": {
+        "id": "scope-4",
+        "at": "2026-12-05T02:10:00+08:00",
+        "affectedUsers": 38000,
+        "regions": [
+          "cn-east-1"
+        ],
+        "services": [
+          {
+            "id": "checkout-web",
+            "criticality": "tier1",
+            "errorRate": 0.47
+          }
+        ]
+      },
+      "entryReason": "downgraded_by_scope",
+      "severityChangeEvents": [
+        {
+          "eventId": "evt-down-1",
+          "at": "2026-12-05T02:12:00+08:00",
+          "receivedAt": "2026-12-05T02:12:04+08:00",
+          "type": "severity_change",
+          "changeId": "chg-sev2-0212",
+          "actor": "incident-commander-li",
+          "fromSeverity": "SEV-1",
+          "assertedSeverity": "SEV-2",
+          "matchesPolicy": true,
+          "detail": "payment-core 回滚后退出影响范围，checkout 仍有高错误率，降级 SEV-2"
+        }
+      ],
+      "statusWritebacks": [
+        {
+          "eventId": "evt-wb-late",
+          "at": "2026-12-05T02:20:00+08:00",
+          "receivedAt": "2026-12-05T03:25:00+08:00",
+          "type": "status_writeback",
+          "changeId": null,
+          "actor": "checkout-oncall-wang",
+          "status": "monitoring",
+          "claimedSeverity": "SEV-1",
+          "note": "移动端值班台离线排队的状态回写，携带客户端缓存的旧等级 SEV-1；内容为 payment 已恢复、继续观察 checkout"
+        }
+      ],
+      "lifecycleEvents": []
+    },
+    {
+      "id": "stage-5",
+      "index": 4,
+      "startAt": "2026-12-05T02:45:00+08:00",
+      "endAt": "2026-12-05T03:06:00+08:00",
+      "durationSeconds": 1260,
+      "severity": "SEV-3",
+      "policyRuleId": "sev3-significant-local-impact",
+      "policyDescription": "5 千以上用户、tier1 服务错误率 ≥20%，或两个以上服务受损",
+      "metrics": {
+        "affectedUsers": 6400,
+        "regionCount": 1,
+        "affectedServiceCount": 1,
+        "maxErrorRate": 0.09,
+        "topTierRank": 1
+      },
+      "scopeId": "scope-5",
+      "scopeSourceEventId": "evt-scope-5",
+      "scope": {
+        "id": "scope-5",
+        "at": "2026-12-05T02:45:00+08:00",
+        "affectedUsers": 6400,
+        "regions": [
+          "cn-east-1"
+        ],
+        "services": [
+          {
+            "id": "checkout-web",
+            "criticality": "tier1",
+            "errorRate": 0.09
+          }
+        ]
+      },
+      "entryReason": "downgraded_by_scope",
+      "severityChangeEvents": [
+        {
+          "eventId": "evt-down-2",
+          "at": "2026-12-05T02:47:00+08:00",
+          "receivedAt": "2026-12-05T02:47:02+08:00",
+          "type": "severity_change",
+          "changeId": "chg-sev3-0247",
+          "actor": "incident-commander-li",
+          "fromSeverity": "SEV-2",
+          "assertedSeverity": "SEV-3",
+          "matchesPolicy": true,
+          "detail": "checkout 配置修复后错误率回落至 9%，受影响用户 6400，降级 SEV-3"
+        }
+      ],
+      "statusWritebacks": [],
+      "lifecycleEvents": []
+    },
+    {
+      "id": "stage-6",
+      "index": 5,
+      "startAt": "2026-12-05T03:06:00+08:00",
+      "endAt": "2026-12-05T03:20:00+08:00",
+      "durationSeconds": 840,
+      "severity": "SEV-4",
+      "policyRuleId": "sev4-minor-or-recovered",
+      "policyDescription": "轻微影响或影响范围已清空（恢复基线）",
+      "metrics": {
+        "affectedUsers": 0,
+        "regionCount": 0,
+        "affectedServiceCount": 0,
+        "maxErrorRate": 0,
+        "topTierRank": 2
+      },
+      "scopeId": "scope-6",
+      "scopeSourceEventId": "evt-scope-6",
+      "scope": {
+        "id": "scope-6",
+        "at": "2026-12-05T03:06:00+08:00",
+        "affectedUsers": 0,
+        "regions": [],
+        "services": []
+      },
+      "entryReason": "downgraded_by_scope",
+      "severityChangeEvents": [],
+      "statusWritebacks": [],
+      "lifecycleEvents": [
+        {
+          "eventId": "evt-close",
+          "at": "2026-12-05T03:20:00+08:00",
+          "receivedAt": "2026-12-05T03:20:05+08:00",
+          "type": "incident_closed",
+          "changeId": null,
+          "actor": "incident-commander-li"
+        }
+      ]
+    }
+  ],
+  "severityAudit": {
+    "lockedLegacySeverity": "SEV-3",
+    "wrongLevels": [
+      {
+        "kind": "legacy-sticky-severity",
+        "code": "WRONG_LEVEL_LEGACY_STICKY",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "at": "2026-12-05T01:26:00+08:00",
+        "expectedSeverity": "SEV-1",
+        "actualSeverity": "SEV-3",
+        "detail": "旧通知/预算系统把等级粘滞在初始 SEV-3，而范围策略判定该阶段为 SEV-1"
+      },
+      {
+        "kind": "legacy-sticky-severity",
+        "code": "WRONG_LEVEL_LEGACY_STICKY",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "at": "2026-12-05T02:10:00+08:00",
+        "expectedSeverity": "SEV-2",
+        "actualSeverity": "SEV-3",
+        "detail": "旧通知/预算系统把等级粘滞在初始 SEV-3，而范围策略判定该阶段为 SEV-2"
+      },
+      {
+        "kind": "legacy-sticky-severity",
+        "code": "WRONG_LEVEL_LEGACY_STICKY",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "at": "2026-12-05T03:06:00+08:00",
+        "expectedSeverity": "SEV-4",
+        "actualSeverity": "SEV-3",
+        "detail": "旧通知/预算系统把等级粘滞在初始 SEV-3，而范围策略判定该阶段为 SEV-4"
+      },
+      {
+        "kind": "event-asserted-mismatch",
+        "eventId": "evt-wb-late",
+        "eventType": "status_writeback",
+        "at": "2026-12-05T02:20:00+08:00",
+        "stageId": "stage-4",
+        "expectedSeverity": "SEV-2",
+        "assertedSeverity": "SEV-1",
+        "changeId": null,
+        "code": "WRONG_LEVEL_ASSERTED_BY_EVENT",
+        "actualSeverity": "SEV-1",
+        "detail": "事件携带的等级 SEV-1 与影响范围策略判定的 SEV-2 不一致（常见于晚到的旧状态回写）"
+      }
+    ],
+    "legacyStickyWrongLevels": [
+      {
+        "kind": "legacy-sticky-severity",
+        "code": "WRONG_LEVEL_LEGACY_STICKY",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "at": "2026-12-05T01:26:00+08:00",
+        "expectedSeverity": "SEV-1",
+        "actualSeverity": "SEV-3",
+        "detail": "旧通知/预算系统把等级粘滞在初始 SEV-3，而范围策略判定该阶段为 SEV-1"
+      },
+      {
+        "kind": "legacy-sticky-severity",
+        "code": "WRONG_LEVEL_LEGACY_STICKY",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "at": "2026-12-05T02:10:00+08:00",
+        "expectedSeverity": "SEV-2",
+        "actualSeverity": "SEV-3",
+        "detail": "旧通知/预算系统把等级粘滞在初始 SEV-3，而范围策略判定该阶段为 SEV-2"
+      },
+      {
+        "kind": "legacy-sticky-severity",
+        "code": "WRONG_LEVEL_LEGACY_STICKY",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "at": "2026-12-05T03:06:00+08:00",
+        "expectedSeverity": "SEV-4",
+        "actualSeverity": "SEV-3",
+        "detail": "旧通知/预算系统把等级粘滞在初始 SEV-3，而范围策略判定该阶段为 SEV-4"
+      }
+    ],
+    "assertedMismatches": [
+      {
+        "kind": "event-asserted-mismatch",
+        "eventId": "evt-wb-late",
+        "eventType": "status_writeback",
+        "at": "2026-12-05T02:20:00+08:00",
+        "stageId": "stage-4",
+        "expectedSeverity": "SEV-2",
+        "assertedSeverity": "SEV-1",
+        "changeId": null,
+        "code": "WRONG_LEVEL_ASSERTED_BY_EVENT",
+        "actualSeverity": "SEV-1",
+        "detail": "事件携带的等级 SEV-1 与影响范围策略判定的 SEV-2 不一致（常见于晚到的旧状态回写）"
+      }
+    ],
+    "duplicateGroups": [
+      {
+        "changeId": "chg-sev1-0126",
+        "primaryEventId": "evt-up-1",
+        "primaryAt": "2026-12-05T01:26:05+08:00",
+        "duplicateEventIds": [
+          "evt-up-1-dup"
+        ],
+        "duplicateCount": 1
+      }
+    ]
+  },
+  "notifications": {
+    "deliveryMode": "dry-run",
+    "doesNotSendRealNotifications": true,
+    "note": "本工具只生成通知计划与幂等投递记录，不调用 PagerDuty/Slack/邮件/短信等任何外部渠道",
+    "requiredCount": 14,
+    "required": [
+      {
+        "key": "INC-20261205-001::stage-1::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-1",
+        "stageIndex": 0,
+        "transitionId": "stage-1",
+        "severity": "SEV-3",
+        "trigger": "opened",
+        "at": "2026-12-05T01:00:00+08:00",
+        "changeId": null,
+        "sourceEventId": "evt-open",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-1::chan-incidents",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-1",
+        "stageIndex": 0,
+        "transitionId": "stage-1",
+        "severity": "SEV-3",
+        "trigger": "opened",
+        "at": "2026-12-05T01:00:00+08:00",
+        "changeId": null,
+        "sourceEventId": "evt-open",
+        "recipientId": "chan-incidents",
+        "recipientType": "channel",
+        "name": "#incidents",
+        "channel": "slack",
+        "endpoint": "slack:#incidents",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-payments-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-payments-oncall",
+        "recipientType": "team",
+        "name": "支付核心值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/payments-oncall",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-platform-sre",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-platform-sre",
+        "recipientType": "team",
+        "name": "平台 SRE 值班",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/platform-sre",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-incident-commander",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "person-incident-commander",
+        "recipientType": "person",
+        "name": "事故指挥官 李鸣",
+        "channel": "sms",
+        "endpoint": "sms:+86-138-0000-0101",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-exec-standby",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "person-exec-standby",
+        "recipientType": "person",
+        "name": "高管待命组",
+        "channel": "email",
+        "endpoint": "exec-standby@example.com",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::chan-sev1-warroom",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "chan-sev1-warroom",
+        "recipientType": "channel",
+        "name": "#incident-sev1-warroom",
+        "channel": "slack",
+        "endpoint": "slack:#incident-sev1-warroom",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::team-platform-sre",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "team-platform-sre",
+        "recipientType": "team",
+        "name": "平台 SRE 值班",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/platform-sre",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::chan-sev2-room",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "chan-sev2-room",
+        "recipientType": "channel",
+        "name": "#incident-sev2",
+        "channel": "slack",
+        "endpoint": "slack:#incident-sev2",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-5::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-5",
+        "stageIndex": 4,
+        "transitionId": "stage-5",
+        "severity": "SEV-3",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:47:00+08:00",
+        "changeId": "chg-sev3-0247",
+        "sourceEventId": "evt-down-2",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-5::chan-incidents",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-5",
+        "stageIndex": 4,
+        "transitionId": "stage-5",
+        "severity": "SEV-3",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:47:00+08:00",
+        "changeId": "chg-sev3-0247",
+        "sourceEventId": "evt-down-2",
+        "recipientId": "chan-incidents",
+        "recipientType": "channel",
+        "name": "#incidents",
+        "channel": "slack",
+        "endpoint": "slack:#incidents",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      },
+      {
+        "key": "INC-20261205-001::stage-6::chan-incidents",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "transitionId": "stage-6",
+        "severity": "SEV-4",
+        "trigger": "downgraded",
+        "at": "2026-12-05T03:06:00+08:00",
+        "changeId": null,
+        "sourceEventId": "evt-scope-6",
+        "recipientId": "chan-incidents",
+        "recipientType": "channel",
+        "name": "#incidents（恢复通告）",
+        "channel": "slack",
+        "endpoint": "slack:#incidents",
+        "deliveryMode": "dry-run",
+        "status": "planned"
+      }
+    ],
+    "deliveries": [
+      {
+        "key": "INC-20261205-001::stage-1::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-1",
+        "stageIndex": 0,
+        "transitionId": "stage-1",
+        "severity": "SEV-3",
+        "trigger": "opened",
+        "at": "2026-12-05T01:00:00+08:00",
+        "changeId": null,
+        "sourceEventId": "evt-open",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-1",
+        "sentAt": "2026-12-05T01:00:00+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-1::chan-incidents",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-1",
+        "stageIndex": 0,
+        "transitionId": "stage-1",
+        "severity": "SEV-3",
+        "trigger": "opened",
+        "at": "2026-12-05T01:00:00+08:00",
+        "changeId": null,
+        "sourceEventId": "evt-open",
+        "recipientId": "chan-incidents",
+        "recipientType": "channel",
+        "name": "#incidents",
+        "channel": "slack",
+        "endpoint": "slack:#incidents",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-2",
+        "sentAt": "2026-12-05T01:00:00+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-payments-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-payments-oncall",
+        "recipientType": "team",
+        "name": "支付核心值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/payments-oncall",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-3",
+        "sentAt": "2026-12-05T01:26:05+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-4",
+        "sentAt": "2026-12-05T01:26:05+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-platform-sre",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-platform-sre",
+        "recipientType": "team",
+        "name": "平台 SRE 值班",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/platform-sre",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-5",
+        "sentAt": "2026-12-05T01:26:05+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-incident-commander",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "person-incident-commander",
+        "recipientType": "person",
+        "name": "事故指挥官 李鸣",
+        "channel": "sms",
+        "endpoint": "sms:+86-138-0000-0101",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-6",
+        "sentAt": "2026-12-05T01:26:05+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-exec-standby",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "person-exec-standby",
+        "recipientType": "person",
+        "name": "高管待命组",
+        "channel": "email",
+        "endpoint": "exec-standby@example.com",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-7",
+        "sentAt": "2026-12-05T01:26:05+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::chan-sev1-warroom",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "chan-sev1-warroom",
+        "recipientType": "channel",
+        "name": "#incident-sev1-warroom",
+        "channel": "slack",
+        "endpoint": "slack:#incident-sev1-warroom",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-8",
+        "sentAt": "2026-12-05T01:26:05+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-9",
+        "sentAt": "2026-12-05T02:12:00+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::team-platform-sre",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "team-platform-sre",
+        "recipientType": "team",
+        "name": "平台 SRE 值班",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/platform-sre",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-10",
+        "sentAt": "2026-12-05T02:12:00+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::chan-sev2-room",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "chan-sev2-room",
+        "recipientType": "channel",
+        "name": "#incident-sev2",
+        "channel": "slack",
+        "endpoint": "slack:#incident-sev2",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-11",
+        "sentAt": "2026-12-05T02:12:00+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-5::team-checkout-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-5",
+        "stageIndex": 4,
+        "transitionId": "stage-5",
+        "severity": "SEV-3",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:47:00+08:00",
+        "changeId": "chg-sev3-0247",
+        "sourceEventId": "evt-down-2",
+        "recipientId": "team-checkout-oncall",
+        "recipientType": "team",
+        "name": "结账值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/checkout-oncall",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-12",
+        "sentAt": "2026-12-05T02:47:00+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-5::chan-incidents",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-5",
+        "stageIndex": 4,
+        "transitionId": "stage-5",
+        "severity": "SEV-3",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:47:00+08:00",
+        "changeId": "chg-sev3-0247",
+        "sourceEventId": "evt-down-2",
+        "recipientId": "chan-incidents",
+        "recipientType": "channel",
+        "name": "#incidents",
+        "channel": "slack",
+        "endpoint": "slack:#incidents",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-13",
+        "sentAt": "2026-12-05T02:47:00+08:00"
+      },
+      {
+        "key": "INC-20261205-001::stage-6::chan-incidents",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "transitionId": "stage-6",
+        "severity": "SEV-4",
+        "trigger": "downgraded",
+        "at": "2026-12-05T03:06:00+08:00",
+        "changeId": null,
+        "sourceEventId": "evt-scope-6",
+        "recipientId": "chan-incidents",
+        "recipientType": "channel",
+        "name": "#incidents（恢复通告）",
+        "channel": "slack",
+        "endpoint": "slack:#incidents",
+        "deliveryMode": "dry-run",
+        "status": "dry-run-dispatched",
+        "deliveryId": "dry-run-14",
+        "sentAt": "2026-12-05T03:06:00+08:00"
+      }
+    ],
+    "suppressedAttempts": [
+      {
+        "key": "INC-20261205-001::stage-3::team-payments-oncall",
+        "recipientId": "team-payments-oncall",
+        "stageId": "stage-3",
+        "severity": "SEV-1",
+        "sourceEventId": "evt-up-1-dup",
+        "attemptedAt": "2026-12-05T01:26:09+08:00",
+        "status": "duplicate-suppressed",
+        "reason": "幂等键重复（重复升级事件或至少一次重投），不重复通知",
+        "duplicateOfDeliveryId": "dry-run-3"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-checkout-oncall",
+        "recipientId": "team-checkout-oncall",
+        "stageId": "stage-3",
+        "severity": "SEV-1",
+        "sourceEventId": "evt-up-1-dup",
+        "attemptedAt": "2026-12-05T01:26:09+08:00",
+        "status": "duplicate-suppressed",
+        "reason": "幂等键重复（重复升级事件或至少一次重投），不重复通知",
+        "duplicateOfDeliveryId": "dry-run-4"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-platform-sre",
+        "recipientId": "team-platform-sre",
+        "stageId": "stage-3",
+        "severity": "SEV-1",
+        "sourceEventId": "evt-up-1-dup",
+        "attemptedAt": "2026-12-05T01:26:09+08:00",
+        "status": "duplicate-suppressed",
+        "reason": "幂等键重复（重复升级事件或至少一次重投），不重复通知",
+        "duplicateOfDeliveryId": "dry-run-5"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-incident-commander",
+        "recipientId": "person-incident-commander",
+        "stageId": "stage-3",
+        "severity": "SEV-1",
+        "sourceEventId": "evt-up-1-dup",
+        "attemptedAt": "2026-12-05T01:26:09+08:00",
+        "status": "duplicate-suppressed",
+        "reason": "幂等键重复（重复升级事件或至少一次重投），不重复通知",
+        "duplicateOfDeliveryId": "dry-run-6"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-exec-standby",
+        "recipientId": "person-exec-standby",
+        "stageId": "stage-3",
+        "severity": "SEV-1",
+        "sourceEventId": "evt-up-1-dup",
+        "attemptedAt": "2026-12-05T01:26:09+08:00",
+        "status": "duplicate-suppressed",
+        "reason": "幂等键重复（重复升级事件或至少一次重投），不重复通知",
+        "duplicateOfDeliveryId": "dry-run-7"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::chan-sev1-warroom",
+        "recipientId": "chan-sev1-warroom",
+        "stageId": "stage-3",
+        "severity": "SEV-1",
+        "sourceEventId": "evt-up-1-dup",
+        "attemptedAt": "2026-12-05T01:26:09+08:00",
+        "status": "duplicate-suppressed",
+        "reason": "幂等键重复（重复升级事件或至少一次重投），不重复通知",
+        "duplicateOfDeliveryId": "dry-run-8"
+      }
+    ],
+    "suppressedCount": 6,
+    "routingGaps": []
+  },
+  "notificationAudit": {
+    "legacySendCount": 8,
+    "coveredCount": 6,
+    "missed": [
+      {
+        "key": "INC-20261205-001::stage-3::team-payments-oncall",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-payments-oncall",
+        "recipientType": "team",
+        "name": "支付核心值班团队",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/payments-oncall",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-1/escalated）未向该对象发送通知"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::team-platform-sre",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "team-platform-sre",
+        "recipientType": "team",
+        "name": "平台 SRE 值班",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/platform-sre",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-1/escalated）未向该对象发送通知"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-incident-commander",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "person-incident-commander",
+        "recipientType": "person",
+        "name": "事故指挥官 李鸣",
+        "channel": "sms",
+        "endpoint": "sms:+86-138-0000-0101",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-1/escalated）未向该对象发送通知"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::person-exec-standby",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "person-exec-standby",
+        "recipientType": "person",
+        "name": "高管待命组",
+        "channel": "email",
+        "endpoint": "exec-standby@example.com",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-1/escalated）未向该对象发送通知"
+      },
+      {
+        "key": "INC-20261205-001::stage-3::chan-sev1-warroom",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "transitionId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "at": "2026-12-05T01:26:05+08:00",
+        "changeId": "chg-sev1-0126",
+        "sourceEventId": "evt-up-1",
+        "recipientId": "chan-sev1-warroom",
+        "recipientType": "channel",
+        "name": "#incident-sev1-warroom",
+        "channel": "slack",
+        "endpoint": "slack:#incident-sev1-warroom",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-1/escalated）未向该对象发送通知"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::team-platform-sre",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "team-platform-sre",
+        "recipientType": "team",
+        "name": "平台 SRE 值班",
+        "channel": "pagerduty",
+        "endpoint": "pagerduty:service/platform-sre",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-2/downgraded）未向该对象发送通知"
+      },
+      {
+        "key": "INC-20261205-001::stage-4::chan-sev2-room",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "transitionId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "at": "2026-12-05T02:12:00+08:00",
+        "changeId": "chg-sev2-0212",
+        "sourceEventId": "evt-down-1",
+        "recipientId": "chan-sev2-room",
+        "recipientType": "channel",
+        "name": "#incident-sev2",
+        "channel": "slack",
+        "endpoint": "slack:#incident-sev2",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-2/downgraded）未向该对象发送通知"
+      },
+      {
+        "key": "INC-20261205-001::stage-6::chan-incidents",
+        "incidentId": "INC-20261205-001",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "transitionId": "stage-6",
+        "severity": "SEV-4",
+        "trigger": "downgraded",
+        "at": "2026-12-05T03:06:00+08:00",
+        "changeId": null,
+        "sourceEventId": "evt-scope-6",
+        "recipientId": "chan-incidents",
+        "recipientType": "channel",
+        "name": "#incidents（恢复通告）",
+        "channel": "slack",
+        "endpoint": "slack:#incidents",
+        "deliveryMode": "dry-run",
+        "status": "planned",
+        "missReason": "旧通知系统粘滞在初始等级 SEV-3 路由，本阶段（SEV-4/downgraded）未向该对象发送通知"
+      }
+    ],
+    "staleLegacySends": [
+      {
+        "id": "ls-4",
+        "recipientId": "chan-incidents",
+        "at": "2026-12-05T01:26:13+08:00",
+        "atMs": 1796405173000,
+        "eventId": "evt-up-1",
+        "severity": "SEV-3",
+        "staleReason": "该发送落在某个阶段窗口内，但该阶段的正确路由不包含此接收对象（旧系统按原等级错误路由）"
+      },
+      {
+        "id": "ls-6",
+        "recipientId": "chan-incidents",
+        "at": "2026-12-05T02:12:06+08:00",
+        "atMs": 1796407926000,
+        "eventId": "evt-down-1",
+        "severity": "SEV-3",
+        "staleReason": "该发送落在某个阶段窗口内，但该阶段的正确路由不包含此接收对象（旧系统按原等级错误路由）"
+      }
+    ],
+    "coverageByStage": [
+      {
+        "stageId": "stage-1",
+        "severity": "SEV-3",
+        "trigger": "opened",
+        "required": 2,
+        "covered": 2,
+        "missed": 0
+      },
+      {
+        "stageId": "stage-3",
+        "severity": "SEV-1",
+        "trigger": "escalated",
+        "required": 6,
+        "covered": 1,
+        "missed": 5
+      },
+      {
+        "stageId": "stage-4",
+        "severity": "SEV-2",
+        "trigger": "downgraded",
+        "required": 3,
+        "covered": 1,
+        "missed": 2
+      },
+      {
+        "stageId": "stage-5",
+        "severity": "SEV-3",
+        "trigger": "downgraded",
+        "required": 2,
+        "covered": 2,
+        "missed": 0
+      },
+      {
+        "stageId": "stage-6",
+        "severity": "SEV-4",
+        "trigger": "downgraded",
+        "required": 1,
+        "covered": 0,
+        "missed": 1
+      }
+    ]
+  },
+  "budget": {
+    "windowSeconds": 2592000,
+    "entries": [
+      {
+        "entryId": "budget-1-slo-payment-core-availability",
+        "stageId": "stage-1",
+        "stageIndex": 0,
+        "severity": "SEV-3",
+        "at": "2026-12-05T01:00:00+08:00",
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "sloName": "支付核心接口可用性（30 天窗口）",
+        "durationSeconds": 840,
+        "errorRate": 0,
+        "trafficRps": 850,
+        "errorSeconds": 0,
+        "failedRequests": 0,
+        "budgetSeconds": 2592,
+        "budgetUsedFraction": 0,
+        "impacted": false
+      },
+      {
+        "entryId": "budget-1-slo-checkout-availability",
+        "stageId": "stage-1",
+        "stageIndex": 0,
+        "severity": "SEV-3",
+        "at": "2026-12-05T01:00:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 840,
+        "errorRate": 0.22,
+        "trafficRps": 1200,
+        "errorSeconds": 184.8,
+        "failedRequests": 221760,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.014259,
+        "impacted": true
+      },
+      {
+        "entryId": "budget-2-slo-payment-core-availability",
+        "stageId": "stage-2",
+        "stageIndex": 1,
+        "severity": "SEV-3",
+        "at": "2026-12-05T01:14:00+08:00",
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "sloName": "支付核心接口可用性（30 天窗口）",
+        "durationSeconds": 720,
+        "errorRate": 0,
+        "trafficRps": 850,
+        "errorSeconds": 0,
+        "failedRequests": 0,
+        "budgetSeconds": 2592,
+        "budgetUsedFraction": 0,
+        "impacted": false
+      },
+      {
+        "entryId": "budget-2-slo-checkout-availability",
+        "stageId": "stage-2",
+        "stageIndex": 1,
+        "severity": "SEV-3",
+        "at": "2026-12-05T01:14:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 720,
+        "errorRate": 0.41,
+        "trafficRps": 1200,
+        "errorSeconds": 295.2,
+        "failedRequests": 354240,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.022778,
+        "impacted": true
+      },
+      {
+        "entryId": "budget-3-slo-payment-core-availability",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "severity": "SEV-1",
+        "at": "2026-12-05T01:26:00+08:00",
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "sloName": "支付核心接口可用性（30 天窗口）",
+        "durationSeconds": 2640,
+        "errorRate": 0.62,
+        "trafficRps": 850,
+        "errorSeconds": 1636.8,
+        "failedRequests": 1391280,
+        "budgetSeconds": 2592,
+        "budgetUsedFraction": 0.631481,
+        "impacted": true
+      },
+      {
+        "entryId": "budget-3-slo-checkout-availability",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "severity": "SEV-1",
+        "at": "2026-12-05T01:26:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 2640,
+        "errorRate": 0.55,
+        "trafficRps": 1200,
+        "errorSeconds": 1452,
+        "failedRequests": 1742400,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.112037,
+        "impacted": true
+      },
+      {
+        "entryId": "budget-4-slo-payment-core-availability",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "severity": "SEV-2",
+        "at": "2026-12-05T02:10:00+08:00",
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "sloName": "支付核心接口可用性（30 天窗口）",
+        "durationSeconds": 2100,
+        "errorRate": 0,
+        "trafficRps": 850,
+        "errorSeconds": 0,
+        "failedRequests": 0,
+        "budgetSeconds": 2592,
+        "budgetUsedFraction": 0,
+        "impacted": false
+      },
+      {
+        "entryId": "budget-4-slo-checkout-availability",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "severity": "SEV-2",
+        "at": "2026-12-05T02:10:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 2100,
+        "errorRate": 0.47,
+        "trafficRps": 1200,
+        "errorSeconds": 987,
+        "failedRequests": 1184400,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.076157,
+        "impacted": true
+      },
+      {
+        "entryId": "budget-5-slo-payment-core-availability",
+        "stageId": "stage-5",
+        "stageIndex": 4,
+        "severity": "SEV-3",
+        "at": "2026-12-05T02:45:00+08:00",
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "sloName": "支付核心接口可用性（30 天窗口）",
+        "durationSeconds": 1260,
+        "errorRate": 0,
+        "trafficRps": 850,
+        "errorSeconds": 0,
+        "failedRequests": 0,
+        "budgetSeconds": 2592,
+        "budgetUsedFraction": 0,
+        "impacted": false
+      },
+      {
+        "entryId": "budget-5-slo-checkout-availability",
+        "stageId": "stage-5",
+        "stageIndex": 4,
+        "severity": "SEV-3",
+        "at": "2026-12-05T02:45:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 1260,
+        "errorRate": 0.09,
+        "trafficRps": 1200,
+        "errorSeconds": 113.4,
+        "failedRequests": 136080,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.00875,
+        "impacted": true
+      },
+      {
+        "entryId": "budget-6-slo-payment-core-availability",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "severity": "SEV-4",
+        "at": "2026-12-05T03:06:00+08:00",
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "sloName": "支付核心接口可用性（30 天窗口）",
+        "durationSeconds": 840,
+        "errorRate": 0,
+        "trafficRps": 850,
+        "errorSeconds": 0,
+        "failedRequests": 0,
+        "budgetSeconds": 2592,
+        "budgetUsedFraction": 0,
+        "impacted": false
+      },
+      {
+        "entryId": "budget-6-slo-checkout-availability",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "severity": "SEV-4",
+        "at": "2026-12-05T03:06:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 840,
+        "errorRate": 0,
+        "trafficRps": 1200,
+        "errorSeconds": 0,
+        "failedRequests": 0,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0,
+        "impacted": false
+      }
+    ],
+    "sloSummaries": [
+      {
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "sloName": "支付核心接口可用性（30 天窗口）",
+        "criticality": "tier0",
+        "availabilityTarget": 0.999,
+        "windowSeconds": 2592000,
+        "budgetSeconds": 2592,
+        "trafficRps": 850,
+        "consumedSecondsBeforeIncident": 180,
+        "incidentErrorSeconds": 1636.8,
+        "totalConsumedSeconds": 1816.8,
+        "remainingBudgetSeconds": 775.2,
+        "budgetUsedFraction": 0.700926,
+        "burnBySeverity": {
+          "SEV-3": 0,
+          "SEV-1": 1636.8,
+          "SEV-2": 0,
+          "SEV-4": 0
+        }
+      },
+      {
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "criticality": "tier1",
+        "availabilityTarget": 0.995,
+        "windowSeconds": 2592000,
+        "budgetSeconds": 12960,
+        "trafficRps": 1200,
+        "consumedSecondsBeforeIncident": 420,
+        "incidentErrorSeconds": 3032.4,
+        "totalConsumedSeconds": 3452.4,
+        "remainingBudgetSeconds": 9507.6,
+        "budgetUsedFraction": 0.266389,
+        "burnBySeverity": {
+          "SEV-3": 593.4,
+          "SEV-1": 1452,
+          "SEV-2": 987,
+          "SEV-4": 0
+        }
+      }
+    ],
+    "totals": {
+      "incidentErrorSeconds": 4669.2,
+      "failedRequests": 5030160,
+      "bySeverity": {
+        "SEV-3": 593.4,
+        "SEV-1": 3088.8,
+        "SEV-2": 987,
+        "SEV-4": 0
+      }
+    }
+  },
+  "budgetAudit": {
+    "scopeSloIds": [
+      "slo-checkout-availability"
+    ],
+    "lockedSeverity": "SEV-3",
+    "legacyEntries": [
+      {
+        "entryId": "budget-1-slo-checkout-availability",
+        "stageId": "stage-1",
+        "stageIndex": 0,
+        "severity": "SEV-3",
+        "at": "2026-12-05T01:00:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 840,
+        "errorRate": 0.22,
+        "trafficRps": 1200,
+        "errorSeconds": 184.8,
+        "failedRequests": 221760,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.014259,
+        "impacted": true,
+        "correctSeverity": "SEV-3",
+        "severityRetagged": false
+      },
+      {
+        "entryId": "budget-2-slo-checkout-availability",
+        "stageId": "stage-2",
+        "stageIndex": 1,
+        "severity": "SEV-3",
+        "at": "2026-12-05T01:14:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 720,
+        "errorRate": 0.41,
+        "trafficRps": 1200,
+        "errorSeconds": 295.2,
+        "failedRequests": 354240,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.022778,
+        "impacted": true,
+        "correctSeverity": "SEV-3",
+        "severityRetagged": false
+      },
+      {
+        "entryId": "budget-3-slo-checkout-availability",
+        "stageId": "stage-3",
+        "stageIndex": 2,
+        "severity": "SEV-3",
+        "at": "2026-12-05T01:26:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 2640,
+        "errorRate": 0.55,
+        "trafficRps": 1200,
+        "errorSeconds": 1452,
+        "failedRequests": 1742400,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.112037,
+        "impacted": true,
+        "correctSeverity": "SEV-1",
+        "severityRetagged": true
+      },
+      {
+        "entryId": "budget-4-slo-checkout-availability",
+        "stageId": "stage-4",
+        "stageIndex": 3,
+        "severity": "SEV-3",
+        "at": "2026-12-05T02:10:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 2100,
+        "errorRate": 0.47,
+        "trafficRps": 1200,
+        "errorSeconds": 987,
+        "failedRequests": 1184400,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.076157,
+        "impacted": true,
+        "correctSeverity": "SEV-2",
+        "severityRetagged": true
+      },
+      {
+        "entryId": "budget-5-slo-checkout-availability",
+        "stageId": "stage-5",
+        "stageIndex": 4,
+        "severity": "SEV-3",
+        "at": "2026-12-05T02:45:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 1260,
+        "errorRate": 0.09,
+        "trafficRps": 1200,
+        "errorSeconds": 113.4,
+        "failedRequests": 136080,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0.00875,
+        "impacted": true,
+        "correctSeverity": "SEV-3",
+        "severityRetagged": false
+      },
+      {
+        "entryId": "budget-6-slo-checkout-availability",
+        "stageId": "stage-6",
+        "stageIndex": 5,
+        "severity": "SEV-3",
+        "at": "2026-12-05T03:06:00+08:00",
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "sloName": "结账下单链路可用性（30 天窗口）",
+        "durationSeconds": 840,
+        "errorRate": 0,
+        "trafficRps": 1200,
+        "errorSeconds": 0,
+        "failedRequests": 0,
+        "budgetSeconds": 12960,
+        "budgetUsedFraction": 0,
+        "impacted": false,
+        "correctSeverity": "SEV-4",
+        "severityRetagged": true
+      }
+    ],
+    "totals": {
+      "incidentErrorSeconds": 3032.4
+    },
+    "bySeverity": {
+      "SEV-3": 3032.4
+    },
+    "correctBySeverity": {
+      "SEV-3": 593.4,
+      "SEV-1": 3088.8,
+      "SEV-2": 987,
+      "SEV-4": 0
+    },
+    "underreportedBySlo": [
+      {
+        "sloId": "slo-payment-core-availability",
+        "serviceId": "payment-core",
+        "correctIncidentErrorSeconds": 1636.8,
+        "legacyAttributedErrorSeconds": 0,
+        "underreportedErrorSeconds": 1636.8
+      },
+      {
+        "sloId": "slo-checkout-availability",
+        "serviceId": "checkout-web",
+        "correctIncidentErrorSeconds": 3032.4,
+        "legacyAttributedErrorSeconds": 3032.4,
+        "underreportedErrorSeconds": 0
+      }
+    ],
+    "underreportedTotalSeconds": 1636.8,
+    "severityMisattributed": [
+      {
+        "entryId": "budget-3-slo-checkout-availability",
+        "stageId": "stage-3",
+        "sloId": "slo-checkout-availability",
+        "correctSeverity": "SEV-1",
+        "taggedSeverity": "SEV-3",
+        "errorSeconds": 1452
+      },
+      {
+        "entryId": "budget-4-slo-checkout-availability",
+        "stageId": "stage-4",
+        "sloId": "slo-checkout-availability",
+        "correctSeverity": "SEV-2",
+        "taggedSeverity": "SEV-3",
+        "errorSeconds": 987
+      }
+    ],
+    "severityMisattributedSeconds": 2439
+  },
+  "recovery": {
+    "mode": "event-time-ordered",
+    "order": [
+      {
+        "seq": 1,
+        "id": "rec-1",
+        "at": "2026-12-05T02:05:00+08:00",
+        "receivedAt": "2026-12-05T02:05:20+08:00",
+        "arrivalLagSeconds": 20,
+        "lateArrival": false,
+        "type": "rollback_completed",
+        "phase": "phase-mitigate",
+        "phaseTitle": "第一阶段：阻断扩散（payment-core 回滚）",
+        "targets": [
+          "payment-core"
+        ],
+        "detail": "payment-core 从 v2.15.0 回滚到 v2.14.2，错误率开始下降",
+        "actor": "payments-oncall-zhao",
+        "stageId": "stage-3",
+        "severityAtEvent": "SEV-1"
+      },
+      {
+        "seq": 2,
+        "id": "rec-2",
+        "at": "2026-12-05T02:40:00+08:00",
+        "receivedAt": "2026-12-05T02:40:15+08:00",
+        "arrivalLagSeconds": 15,
+        "lateArrival": false,
+        "type": "config_fix_applied",
+        "phase": "phase-restore",
+        "phaseTitle": "第二阶段：恢复 checkout（配置回滚 + 缓存刷新）",
+        "targets": [
+          "checkout-web"
+        ],
+        "detail": "回滚结账限流配置并刷新本地缓存，checkout 错误率快速回落",
+        "actor": "checkout-oncall-wang",
+        "stageId": "stage-4",
+        "severityAtEvent": "SEV-2"
+      },
+      {
+        "seq": 3,
+        "id": "rec-3",
+        "at": "2026-12-05T03:05:00+08:00",
+        "receivedAt": "2026-12-05T03:05:30+08:00",
+        "arrivalLagSeconds": 30,
+        "lateArrival": false,
+        "type": "health_check_passed",
+        "phase": "phase-verify",
+        "phaseTitle": "第三阶段：全量验证（健康检查）",
+        "targets": [
+          "payment-core",
+          "checkout-web"
+        ],
+        "detail": "两服务健康检查与核心交易拨测全部通过",
+        "actor": "sre-oncall-zhang",
+        "stageId": "stage-5",
+        "severityAtEvent": "SEV-3"
+      },
+      {
+        "seq": 4,
+        "id": "rec-4",
+        "at": "2026-12-05T03:18:00+08:00",
+        "receivedAt": "2026-12-05T03:18:10+08:00",
+        "arrivalLagSeconds": 10,
+        "lateArrival": false,
+        "type": "traffic_shift_completed",
+        "phase": "phase-verify",
+        "phaseTitle": "第三阶段：全量验证（流量恢复）",
+        "targets": [
+          "checkout-web"
+        ],
+        "detail": "checkout 流量切回 100%，错误预算燃烧停止",
+        "actor": "sre-oncall-zhang",
+        "stageId": "stage-6",
+        "severityAtEvent": "SEV-4"
+      }
+    ],
+    "phases": [
+      {
+        "phase": "phase-mitigate",
+        "title": "第一阶段：阻断扩散（payment-core 回滚）",
+        "milestoneSeqs": [
+          1
+        ],
+        "milestoneIds": [
+          "rec-1"
+        ]
+      },
+      {
+        "phase": "phase-restore",
+        "title": "第二阶段：恢复 checkout（配置回滚 + 缓存刷新）",
+        "milestoneSeqs": [
+          2
+        ],
+        "milestoneIds": [
+          "rec-2"
+        ]
+      },
+      {
+        "phase": "phase-verify",
+        "title": "第三阶段：全量验证（健康检查）",
+        "milestoneSeqs": [
+          3,
+          4
+        ],
+        "milestoneIds": [
+          "rec-3",
+          "rec-4"
+        ]
+      }
+    ],
+    "serviceSequences": {
+      "payment-core": [
+        {
+          "seq": 1,
+          "eventId": "rec-1",
+          "at": "2026-12-05T02:05:00+08:00",
+          "type": "rollback_completed"
+        },
+        {
+          "seq": 3,
+          "eventId": "rec-3",
+          "at": "2026-12-05T03:05:00+08:00",
+          "type": "health_check_passed"
+        }
+      ],
+      "checkout-web": [
+        {
+          "seq": 2,
+          "eventId": "rec-2",
+          "at": "2026-12-05T02:40:00+08:00",
+          "type": "config_fix_applied"
+        },
+        {
+          "seq": 3,
+          "eventId": "rec-3",
+          "at": "2026-12-05T03:05:00+08:00",
+          "type": "health_check_passed"
+        },
+        {
+          "seq": 4,
+          "eventId": "rec-4",
+          "at": "2026-12-05T03:18:00+08:00",
+          "type": "traffic_shift_completed"
+        }
+      ]
+    },
+    "scopeChecks": [
+      {
+        "eventId": "rec-1",
+        "seq": 1,
+        "at": "2026-12-05T02:05:00+08:00",
+        "type": "rollback_completed",
+        "confirmable": true,
+        "basis": "next-scope-snapshot",
+        "targets": [
+          {
+            "serviceId": "payment-core",
+            "beforeStageId": "stage-3",
+            "afterStageId": "stage-4",
+            "outcome": "removed-from-impact-scope",
+            "confirmed": true,
+            "beforeErrorRate": 0.62,
+            "afterErrorRate": null
+          }
+        ],
+        "confirmed": true
+      },
+      {
+        "eventId": "rec-2",
+        "seq": 2,
+        "at": "2026-12-05T02:40:00+08:00",
+        "type": "config_fix_applied",
+        "confirmable": true,
+        "basis": "next-scope-snapshot",
+        "targets": [
+          {
+            "serviceId": "checkout-web",
+            "beforeStageId": "stage-4",
+            "afterStageId": "stage-5",
+            "outcome": "improved",
+            "confirmed": true,
+            "beforeErrorRate": 0.47,
+            "afterErrorRate": 0.09,
+            "delta": -0.38
+          }
+        ],
+        "confirmed": true
+      },
+      {
+        "eventId": "rec-3",
+        "seq": 3,
+        "at": "2026-12-05T03:05:00+08:00",
+        "type": "health_check_passed",
+        "confirmable": true,
+        "basis": "next-scope-snapshot",
+        "targets": [
+          {
+            "serviceId": "payment-core",
+            "beforeStageId": "stage-5",
+            "afterStageId": "stage-6",
+            "outcome": "not-tracked-in-scope",
+            "confirmed": true,
+            "beforeErrorRate": null,
+            "afterErrorRate": null
+          },
+          {
+            "serviceId": "checkout-web",
+            "beforeStageId": "stage-5",
+            "afterStageId": "stage-6",
+            "outcome": "removed-from-impact-scope",
+            "confirmed": true,
+            "beforeErrorRate": 0.09,
+            "afterErrorRate": null
+          }
+        ],
+        "confirmed": true
+      },
+      {
+        "eventId": "rec-4",
+        "seq": 4,
+        "at": "2026-12-05T03:18:00+08:00",
+        "type": "traffic_shift_completed",
+        "confirmable": true,
+        "basis": "last-scope-snapshot",
+        "targets": [
+          {
+            "serviceId": "checkout-web",
+            "beforeStageId": "stage-6",
+            "afterStageId": "stage-6",
+            "outcome": "not-tracked-in-scope",
+            "confirmed": true,
+            "beforeErrorRate": null,
+            "afterErrorRate": null
+          }
+        ],
+        "confirmed": true
+      }
+    ]
+  },
+  "lateWritebacks": [
+    {
+      "eventId": "evt-wb-late",
+      "type": "status_writeback",
+      "at": "2026-12-05T02:20:00+08:00",
+      "receivedAt": "2026-12-05T03:25:00+08:00",
+      "arrivalLagSeconds": 3900,
+      "lateThresholdSeconds": 300,
+      "isLate": true,
+      "outOfOrder": true,
+      "eventTimeWatermarkAtArrival": "2026-12-04T19:20:00.000Z",
+      "stageId": "stage-4",
+      "disposition": "按事件发生时间重新归位到权威时间线，不按到达顺序追加到末尾"
+    }
+  ],
+  "findings": [
+    {
+      "code": "WRONG_LEVEL_LEGACY_STICKY",
+      "severity": "high",
+      "message": "stage-3（2026-12-05T01:26:00+08:00）正确等级为 SEV-1，旧系统仍按 SEV-3 计算",
+      "refs": [
+        "stage-3"
+      ]
+    },
+    {
+      "code": "WRONG_LEVEL_LEGACY_STICKY",
+      "severity": "high",
+      "message": "stage-4（2026-12-05T02:10:00+08:00）正确等级为 SEV-2，旧系统仍按 SEV-3 计算",
+      "refs": [
+        "stage-4"
+      ]
+    },
+    {
+      "code": "WRONG_LEVEL_LEGACY_STICKY",
+      "severity": "high",
+      "message": "stage-6（2026-12-05T03:06:00+08:00）正确等级为 SEV-4，旧系统仍按 SEV-3 计算",
+      "refs": [
+        "stage-6"
+      ]
+    },
+    {
+      "code": "WRONG_LEVEL_ASSERTED_BY_EVENT",
+      "severity": "high",
+      "message": "evt-wb-late（2026-12-05T02:20:00+08:00）携带等级 SEV-1，与范围判定 SEV-2 冲突",
+      "refs": [
+        "stage-4",
+        "evt-wb-late"
+      ]
+    },
+    {
+      "code": "MISSED_NOTIFICATION",
+      "severity": "critical",
+      "message": "发现 8 条漏通知，其中升级阶段 5 条；漏通知对象：支付核心值班团队、平台 SRE 值班、事故指挥官 李鸣、高管待命组、#incident-sev1-warroom、#incident-sev2、#incidents（恢复通告）",
+      "refs": [
+        "team-payments-oncall",
+        "team-platform-sre",
+        "person-incident-commander",
+        "person-exec-standby",
+        "chan-sev1-warroom",
+        "team-platform-sre",
+        "chan-sev2-room",
+        "chan-incidents"
+      ]
+    },
+    {
+      "code": "DUPLICATE_UPGRADE_COLLAPSED",
+      "severity": "info",
+      "message": "识别并合并 1 组重复升级事件（chg-sev1-0126 的 evt-up-1-dup），每个阶段-接收对象只生成一条通知",
+      "refs": [
+        "chg-sev1-0126"
+      ]
+    },
+    {
+      "code": "DUPLICATE_NOTIFICATION_SUPPRESSED",
+      "severity": "info",
+      "message": "幂等层抑制 6 次重复通知投递尝试，无重复通知发出",
+      "refs": [
+        "evt-up-1-dup",
+        "evt-up-1-dup",
+        "evt-up-1-dup",
+        "evt-up-1-dup",
+        "evt-up-1-dup",
+        "evt-up-1-dup"
+      ]
+    },
+    {
+      "code": "LATE_WRITEBACK_REORDERED",
+      "severity": "medium",
+      "message": "evt-wb-late 的状态回写晚到 3900 秒（事件时间 2026-12-05T02:20:00+08:00，到达 2026-12-05T03:25:00+08:00），已按事件时间归位到 stage-4",
+      "refs": [
+        "evt-wb-late",
+        "stage-4"
+      ]
+    },
+    {
+      "code": "BUDGET_UNDERREPORTED",
+      "severity": "high",
+      "message": "旧错误预算按初始范围/等级 SEV-3 归因，少计 1636.8 误差秒；slo-payment-core-availability 少计 1636.8 误差秒",
+      "refs": [
+        "slo-payment-core-availability"
+      ]
+    },
+    {
+      "code": "RECOVERY_ORDER",
+      "severity": "info",
+      "message": "恢复顺序：1.rec-1(rollback_completed@2026-12-05T02:05:00+08:00) → 2.rec-2(config_fix_applied@2026-12-05T02:40:00+08:00) → 3.rec-3(health_check_passed@2026-12-05T03:05:00+08:00) → 4.rec-4(traffic_shift_completed@2026-12-05T03:18:00+08:00)",
+      "refs": [
+        "rec-1",
+        "rec-2",
+        "rec-3",
+        "rec-4"
+      ]
+    },
+    {
+      "code": "DRY_RUN_ONLY",
+      "severity": "info",
+      "message": "本工具为离线分级验证器，不会发送任何通知，也不写入外部通知或预算系统",
+      "refs": []
+    }
+  ],
+  "meta": {
+    "tool": "sre-incident-severity-reclassification-validator",
+    "toolVersion": "1.0.0",
+    "node": "v24.16.0",
+    "nodeVerified": "v24.16.0",
+    "generatedAt": "2026-12-04T17:50:43.257Z",
+    "inputPath": "/home/ziyou/feedback/uid62252/examples/incident-input.json",
+    "notificationsSent": false
+  }
+}

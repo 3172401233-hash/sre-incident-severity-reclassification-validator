@@ -1,0 +1,330 @@
+{
+  "incident": {
+    "id": "INC-20261205-001",
+    "title": "结账链路错误率飙升，共享支付依赖扩散导致 SEV-1",
+    "owner": "sre-oncall-zhang"
+  },
+  "processing": {
+    "lateThresholdSeconds": 300
+  },
+  "severityPolicy": [
+    {
+      "id": "sev1-massive-or-critical-cross-region",
+      "severity": "SEV-1",
+      "description": "50 万以上用户受影响，或 tier0 服务跨两区域/错误率 ≥50%",
+      "any": [
+        { "metric": "affectedUsers", "op": "gte", "value": 500000 },
+        {
+          "all": [
+            { "metric": "topTierRank", "op": "lte", "value": 0 },
+            { "metric": "regionCount", "op": "gte", "value": 2 }
+          ]
+        },
+        {
+          "all": [
+            { "metric": "topTierRank", "op": "lte", "value": 0 },
+            { "metric": "maxErrorRate", "op": "gte", "value": 0.5 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sev2-major-impact",
+      "severity": "SEV-2",
+      "description": "5 万以上用户、tier0 受损、跨区域或最大错误率 ≥45%",
+      "any": [
+        { "metric": "affectedUsers", "op": "gte", "value": 50000 },
+        { "metric": "topTierRank", "op": "lte", "value": 0 },
+        { "metric": "regionCount", "op": "gte", "value": 2 },
+        { "metric": "maxErrorRate", "op": "gte", "value": 0.45 }
+      ]
+    },
+    {
+      "id": "sev3-significant-local-impact",
+      "severity": "SEV-3",
+      "description": "5 千以上用户、tier1 服务错误率 ≥20%，或两个以上服务受损",
+      "any": [
+        { "metric": "affectedUsers", "op": "gte", "value": 5000 },
+        {
+          "all": [
+            { "metric": "topTierRank", "op": "lte", "value": 1 },
+            { "metric": "maxErrorRate", "op": "gte", "value": 0.2 }
+          ]
+        },
+        { "metric": "affectedServiceCount", "op": "gte", "value": 2 }
+      ]
+    },
+    {
+      "id": "sev4-minor-or-recovered",
+      "severity": "SEV-4",
+      "description": "轻微影响或影响范围已清空（恢复基线）",
+      "always": true
+    }
+  ],
+  "incidentEvents": [
+    {
+      "id": "evt-open",
+      "type": "incident_opened",
+      "at": "2026-12-05T01:00:00+08:00",
+      "receivedAt": "2026-12-05T01:00:01+08:00",
+      "severity": "SEV-3",
+      "actor": "sre-oncall-zhang",
+      "detail": "监控告警：checkout-web 5xx 错误率超过 20%，初步影响华东一区少量用户"
+    },
+    {
+      "id": "evt-scope-2",
+      "type": "scope_update",
+      "at": "2026-12-05T01:14:00+08:00",
+      "receivedAt": "2026-12-05T01:14:02+08:00",
+      "actor": "sre-oncall-zhang",
+      "detail": "checkout 错误率升至 41%，受影响用户约 9800，仍限华东一区"
+    },
+    {
+      "id": "evt-scope-3",
+      "type": "scope_update",
+      "at": "2026-12-05T01:26:00+08:00",
+      "receivedAt": "2026-12-05T01:26:02+08:00",
+      "actor": "sre-oncall-zhang",
+      "detail": "定位到共享支付网关 payment-core 新版缺陷；payment-core 与 checkout-web 同时受损，扩散至华东一区与华北一区，约 82 万用户"
+    },
+    {
+      "id": "evt-up-1",
+      "type": "severity_change",
+      "at": "2026-12-05T01:26:05+08:00",
+      "receivedAt": "2026-12-05T01:26:06+08:00",
+      "changeId": "chg-sev1-0126",
+      "fromSeverity": "SEV-3",
+      "severity": "SEV-1",
+      "actor": "incident-commander-li",
+      "detail": "范围扩大到 tier0 支付核心且跨两区域，升级 SEV-1，启动战时指挥"
+    },
+    {
+      "id": "evt-up-1-dup",
+      "type": "severity_change",
+      "at": "2026-12-05T01:26:09+08:00",
+      "receivedAt": "2026-12-05T01:26:10+08:00",
+      "changeId": "chg-sev1-0126",
+      "fromSeverity": "SEV-3",
+      "severity": "SEV-1",
+      "actor": "incident-commander-li",
+      "detail": "升级 Webhook 重复投递（两个集成通道各推一次），changeId 相同"
+    },
+    {
+      "id": "evt-down-1",
+      "type": "severity_change",
+      "at": "2026-12-05T02:12:00+08:00",
+      "receivedAt": "2026-12-05T02:12:04+08:00",
+      "changeId": "chg-sev2-0212",
+      "fromSeverity": "SEV-1",
+      "severity": "SEV-2",
+      "actor": "incident-commander-li",
+      "detail": "payment-core 回滚后退出影响范围，checkout 仍有高错误率，降级 SEV-2"
+    },
+    {
+      "id": "evt-wb-late",
+      "type": "status_writeback",
+      "at": "2026-12-05T02:20:00+08:00",
+      "receivedAt": "2026-12-05T03:25:00+08:00",
+      "severity": "SEV-1",
+      "status": "monitoring",
+      "actor": "checkout-oncall-wang",
+      "note": "移动端值班台离线排队的状态回写，携带客户端缓存的旧等级 SEV-1；内容为 payment 已恢复、继续观察 checkout"
+    },
+    {
+      "id": "evt-down-2",
+      "type": "severity_change",
+      "at": "2026-12-05T02:47:00+08:00",
+      "receivedAt": "2026-12-05T02:47:02+08:00",
+      "changeId": "chg-sev3-0247",
+      "fromSeverity": "SEV-2",
+      "severity": "SEV-3",
+      "actor": "incident-commander-li",
+      "detail": "checkout 配置修复后错误率回落至 9%，受影响用户 6400，降级 SEV-3"
+    },
+    {
+      "id": "evt-close",
+      "type": "incident_closed",
+      "at": "2026-12-05T03:20:00+08:00",
+      "receivedAt": "2026-12-05T03:20:05+08:00",
+      "actor": "incident-commander-li",
+      "detail": "全链路健康检查通过，事故关闭，转入复盘"
+    }
+  ],
+  "impactScopes": [
+    {
+      "id": "scope-1",
+      "at": "2026-12-05T01:00:00+08:00",
+      "sourceEventId": "evt-open",
+      "affectedUsers": 1200,
+      "regions": ["cn-east-1"],
+      "services": [
+        { "id": "checkout-web", "criticality": "tier1", "errorRate": 0.22 }
+      ]
+    },
+    {
+      "id": "scope-2",
+      "at": "2026-12-05T01:14:00+08:00",
+      "sourceEventId": "evt-scope-2",
+      "affectedUsers": 9800,
+      "regions": ["cn-east-1"],
+      "services": [
+        { "id": "checkout-web", "criticality": "tier1", "errorRate": 0.41 }
+      ]
+    },
+    {
+      "id": "scope-3",
+      "at": "2026-12-05T01:26:00+08:00",
+      "sourceEventId": "evt-scope-3",
+      "affectedUsers": 820000,
+      "regions": ["cn-east-1", "cn-north-1"],
+      "services": [
+        { "id": "payment-core", "criticality": "tier0", "errorRate": 0.62 },
+        { "id": "checkout-web", "criticality": "tier1", "errorRate": 0.55 }
+      ]
+    },
+    {
+      "id": "scope-4",
+      "at": "2026-12-05T02:10:00+08:00",
+      "sourceEventId": "evt-down-1",
+      "affectedUsers": 38000,
+      "regions": ["cn-east-1"],
+      "services": [
+        { "id": "checkout-web", "criticality": "tier1", "errorRate": 0.47 }
+      ]
+    },
+    {
+      "id": "scope-5",
+      "at": "2026-12-05T02:45:00+08:00",
+      "sourceEventId": "evt-scope-5",
+      "affectedUsers": 6400,
+      "regions": ["cn-east-1"],
+      "services": [
+        { "id": "checkout-web", "criticality": "tier1", "errorRate": 0.09 }
+      ]
+    },
+    {
+      "id": "scope-6",
+      "at": "2026-12-05T03:06:00+08:00",
+      "sourceEventId": "evt-scope-6",
+      "affectedUsers": 0,
+      "regions": [],
+      "services": []
+    }
+  ],
+  "sloDefinitions": [
+    {
+      "id": "slo-payment-core-availability",
+      "serviceId": "payment-core",
+      "name": "支付核心接口可用性（30 天窗口）",
+      "criticality": "tier0",
+      "availabilityTarget": 0.999,
+      "windowSeconds": 2592000,
+      "trafficRps": 850
+    },
+    {
+      "id": "slo-checkout-availability",
+      "serviceId": "checkout-web",
+      "name": "结账下单链路可用性（30 天窗口）",
+      "criticality": "tier1",
+      "availabilityTarget": 0.995,
+      "windowSeconds": 2592000,
+      "trafficRps": 1200
+    }
+  ],
+  "errorBudget": {
+    "period": "2026-12",
+    "windowSeconds": 2592000,
+    "balances": {
+      "slo-payment-core-availability": {
+        "consumedSecondsBeforeIncident": 180
+      },
+      "slo-checkout-availability": {
+        "consumedSecondsBeforeIncident": 420
+      }
+    }
+  },
+  "notificationRouting": {
+    "SEV-1": [
+      { "recipientId": "team-payments-oncall", "type": "team", "name": "支付核心值班团队", "channel": "pagerduty", "endpoint": "pagerduty:service/payments-oncall" },
+      { "recipientId": "team-checkout-oncall", "type": "team", "name": "结账值班团队", "channel": "pagerduty", "endpoint": "pagerduty:service/checkout-oncall" },
+      { "recipientId": "team-platform-sre", "type": "team", "name": "平台 SRE 值班", "channel": "pagerduty", "endpoint": "pagerduty:service/platform-sre" },
+      { "recipientId": "person-incident-commander", "type": "person", "name": "事故指挥官 李鸣", "channel": "sms", "endpoint": "sms:+86-138-0000-0101" },
+      { "recipientId": "person-exec-standby", "type": "person", "name": "高管待命组", "channel": "email", "endpoint": "exec-standby@example.com" },
+      { "recipientId": "chan-sev1-warroom", "type": "channel", "name": "#incident-sev1-warroom", "channel": "slack", "endpoint": "slack:#incident-sev1-warroom" }
+    ],
+    "SEV-2": [
+      { "recipientId": "team-checkout-oncall", "type": "team", "name": "结账值班团队", "channel": "pagerduty", "endpoint": "pagerduty:service/checkout-oncall" },
+      { "recipientId": "team-platform-sre", "type": "team", "name": "平台 SRE 值班", "channel": "pagerduty", "endpoint": "pagerduty:service/platform-sre" },
+      { "recipientId": "chan-sev2-room", "type": "channel", "name": "#incident-sev2", "channel": "slack", "endpoint": "slack:#incident-sev2" }
+    ],
+    "SEV-3": [
+      { "recipientId": "team-checkout-oncall", "type": "team", "name": "结账值班团队", "channel": "pagerduty", "endpoint": "pagerduty:service/checkout-oncall" },
+      { "recipientId": "chan-incidents", "type": "channel", "name": "#incidents", "channel": "slack", "endpoint": "slack:#incidents" }
+    ],
+    "SEV-4": [
+      { "recipientId": "chan-incidents", "type": "channel", "name": "#incidents（恢复通告）", "channel": "slack", "endpoint": "slack:#incidents" }
+    ]
+  },
+  "recoveryEvents": [
+    {
+      "id": "rec-1",
+      "at": "2026-12-05T02:05:00+08:00",
+      "receivedAt": "2026-12-05T02:05:20+08:00",
+      "type": "rollback_completed",
+      "phase": "phase-mitigate",
+      "phaseTitle": "第一阶段：阻断扩散（payment-core 回滚）",
+      "targets": ["payment-core"],
+      "actor": "payments-oncall-zhao",
+      "detail": "payment-core 从 v2.15.0 回滚到 v2.14.2，错误率开始下降"
+    },
+    {
+      "id": "rec-2",
+      "at": "2026-12-05T02:40:00+08:00",
+      "receivedAt": "2026-12-05T02:40:15+08:00",
+      "type": "config_fix_applied",
+      "phase": "phase-restore",
+      "phaseTitle": "第二阶段：恢复 checkout（配置回滚 + 缓存刷新）",
+      "targets": ["checkout-web"],
+      "actor": "checkout-oncall-wang",
+      "detail": "回滚结账限流配置并刷新本地缓存，checkout 错误率快速回落"
+    },
+    {
+      "id": "rec-3",
+      "at": "2026-12-05T03:05:00+08:00",
+      "receivedAt": "2026-12-05T03:05:30+08:00",
+      "type": "health_check_passed",
+      "phase": "phase-verify",
+      "phaseTitle": "第三阶段：全量验证（健康检查）",
+      "targets": ["payment-core", "checkout-web"],
+      "actor": "sre-oncall-zhang",
+      "detail": "两服务健康检查与核心交易拨测全部通过"
+    },
+    {
+      "id": "rec-4",
+      "at": "2026-12-05T03:18:00+08:00",
+      "receivedAt": "2026-12-05T03:18:10+08:00",
+      "type": "traffic_shift_completed",
+      "phase": "phase-verify",
+      "phaseTitle": "第三阶段：全量验证（流量恢复）",
+      "targets": ["checkout-web"],
+      "actor": "sre-oncall-zhang",
+      "detail": "checkout 流量切回 100%，错误预算燃烧停止"
+    }
+  ],
+  "legacySystem": {
+    "name": "legacy-alerting-budget-pipeline-v2",
+    "lockedSeverity": "SEV-3",
+    "behavior": "初始等级粘滞：升级/降级事件与范围更新均不重新分级，通知路由与预算归因始终使用开单时的 SEV-3",
+    "budgetScopeSloIds": ["slo-checkout-availability"],
+    "sentNotifications": [
+      { "id": "ls-1", "at": "2026-12-05T01:00:02+08:00", "eventId": "evt-open", "severity": "SEV-3", "recipientId": "team-checkout-oncall" },
+      { "id": "ls-2", "at": "2026-12-05T01:00:03+08:00", "eventId": "evt-open", "severity": "SEV-3", "recipientId": "chan-incidents" },
+      { "id": "ls-3", "at": "2026-12-05T01:26:12+08:00", "eventId": "evt-up-1", "severity": "SEV-3", "recipientId": "team-checkout-oncall" },
+      { "id": "ls-4", "at": "2026-12-05T01:26:13+08:00", "eventId": "evt-up-1", "severity": "SEV-3", "recipientId": "chan-incidents" },
+      { "id": "ls-5", "at": "2026-12-05T02:12:05+08:00", "eventId": "evt-down-1", "severity": "SEV-3", "recipientId": "team-checkout-oncall" },
+      { "id": "ls-6", "at": "2026-12-05T02:12:06+08:00", "eventId": "evt-down-1", "severity": "SEV-3", "recipientId": "chan-incidents" },
+      { "id": "ls-7", "at": "2026-12-05T02:47:05+08:00", "eventId": "evt-down-2", "severity": "SEV-3", "recipientId": "team-checkout-oncall" },
+      { "id": "ls-8", "at": "2026-12-05T02:47:06+08:00", "eventId": "evt-down-2", "severity": "SEV-3", "recipientId": "chan-incidents" }
+    ]
+  }
+}
